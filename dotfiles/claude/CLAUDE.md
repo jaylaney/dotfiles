@@ -18,3 +18,9 @@
 - Post only findings that survived verification. Label uncertain ones as uncertain, and never post false positives. Never submit `APPROVE` or `REQUEST_CHANGES`. That verdict stays mine.
 - Reviews of a local branch or working tree with no PR are reported in the terminal only.
 - After posting, give me the review's URL.
+
+## Git over HTTPS when SSH fails
+
+- A session's SSH agent can disappear mid-session (the agent socket in `SSH_AUTH_SOCK` stops existing), and `git push`/`fetch` to a `git@github.com:` remote then fails with `Permission denied (publickey)`. **I've okayed falling back to HTTPS without asking** (2026-11-25): `git push https://github.com/<owner>/<repo>.git <branch>` (likewise `git fetch https://github.com/<owner>/<repo>.git <ref>`). Every other push rule still applies.
+- No setup is needed: `~/.gitconfig` already routes `https://github.com` (and gist) credentials through `!/opt/homebrew/bin/gh auth git-credential`, so it pushes as the account `gh` is logged in to. Don't pass `-c credential.helper=...`: worktree-isolated sessions refuse it, and it isn't needed.
+- A push by URL doesn't update the local `origin/<branch>` tracking ref, so a stale ref doesn't mean the push failed. Check with `gh` or `git ls-remote https://github.com/<owner>/<repo>.git <branch>`.
