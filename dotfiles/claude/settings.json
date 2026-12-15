@@ -1,5 +1,9 @@
 {
   "permissions": {
+    "allow": [
+      "EnterWorktree",
+      "ExitWorktree"
+    ],
     "defaultMode": "auto"
   },
   "model": "opus",
@@ -39,7 +43,8 @@
     "frontend-design@claude-plugins-official": false,
     "playwright@claude-plugins-official": false,
     "github@claude-plugins-official": true,
-    "1password@1password": true
+    "1password@1password": true,
+    "xcode@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "1password": {
@@ -53,12 +58,15 @@
   "effortLevel": "xhigh",
   "modelSettings": {
     "claude-fable-5-1": {
-      "effortLevel": "high"
+      "effortLevel": "medium"
     },
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "xhigh"
     },
     "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
       "effortLevel": "high"
     }
   },
