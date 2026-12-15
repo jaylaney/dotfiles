@@ -22,10 +22,23 @@ A "stop" means: say in one sentence what failed, and write and commit nothing.
 
 ## 2. Decide who reviews
 
-Use your judgment, in favor of the review that isn't anchored on this conversation:
+Use your judgment, in favor of the review that isn't anchored on this conversation. Three options:
 
 - **Review it yourself** only when both hold: this session had no part in writing or discussing the spec, and it is small enough to check thoroughly in one pass.
-- **Otherwise hand it to one fresh subagent**: when this session wrote, edited or discussed the spec (your read is anchored), or when the spec is large or touches many parts of the code. Give it the model alias of the tier you are running as (`fable`, `opus`, `sonnet` or `haiku`): the same tier, never higher, never lower. Its brief contains: SPEC, WT, ROUND, REVIEW if a previous round exists, the review instructions and severity scale in step 3, and the parts of step 4's format it fills in (Earlier findings, Findings, Open questions); you write the round's header and summary. Also put these lines in the brief: "Read code only from WT." "Deliver at the scope of this brief; don't widen it." "Don't spawn subagents." Don't add instructions to double-check its work, and don't filter findings by severity. When it returns, adjudicate: check each finding against the code in WT, drop the ones that are wrong, and mark the ones you can't settle as `confidence: low`. Add any finding you noticed that it missed, numbered with the rest.
+- **One fresh subagent**: when this session wrote, edited or discussed the spec (your read is anchored), or when the spec is too big for you to check thoroughly in one pass, but one reviewer can still hold the whole spec and the code it touches.
+- **Several subagents, one lens each**: when the spec is large or spans several subsystems, so one reviewer would spread thin, or when it carries high-stakes design (concurrency or ordering, security, data migration or rollback) that deserves a dedicated adversarial pass. This costs several times a single review, so reserve it for those cases. The anchoring rule still holds: an anchored session never picks "yourself".
+
+**Subagent brief** (both subagent options). Give each subagent the model alias of the tier you are running as (`fable`, `opus`, `sonnet` or `haiku`): the same tier, never higher, never lower. The brief contains: SPEC, WT, ROUND, REVIEW if a previous round exists, the review instructions and severity scale in step 3, and the parts of step 4's format it fills in (Earlier findings, Findings, Open questions); you write the round's header and summary. Also put these lines in the brief: "Read code only from WT." "Deliver at the scope of this brief; don't widen it." "Don't spawn subagents." Don't add instructions to double-check its work, and don't filter findings by severity.
+
+**Lenses** (several subagents only). Use 2-4 lenses. Partition step 3's checks among them so every check has exactly one owner. Default split:
+
+- **Code ground truth**: checks 1 (ground truth) and 6 (project invariants).
+- **Design gaps**: check 3, adversarial; it constructs concrete failure scenarios.
+- **Spec coherence**: checks 2 (internal consistency), 4 (ambiguity), 5 (testability), and 7 (earlier rounds) when ROUND > 1.
+
+Change the split when the spec warrants it: carve a heavy check into its own lens (a dedicated security or concurrency lens out of gaps), or cut lenses by subsystem instead of by check when the spec covers independent parts of the code. Ownership of every check must stay explicit. Each lens subagent gets the single-subagent brief plus its lens (the checks it owns, named) and this line: "Focus on your lens, but also report anything outside it that you notice in passing." Only the lens that owns check 7 fills in Earlier findings; the others fill in Findings and Open questions only. Their numbering is provisional. Launch all lens subagents in one message so they run concurrently.
+
+**Adjudication** (both subagent options). When the subagents return, check each finding against the code in WT, drop the ones that are wrong, and mark the ones you can't settle as `confidence: low`. Add any finding you noticed that they missed. With several lenses, also merge duplicates found by more than one lens into one finding, and settle the final order and numbering across all lenses yourself.
 
 ## 3. Review
 
@@ -57,7 +70,7 @@ If REVIEW doesn't exist, create it with the heading `# Review: <spec filename>` 
 ## Round <ROUND> — <YYYY-MM-DD>
 
 Spec reviewed: `<spec path relative to WT>` at `<SPEC_SHA>` (add "+ uncommitted changes" when there were any; "uncommitted" when SPEC_SHA is empty)
-Reviewed by: <this session | subagent (<tier>), adjudicated by this session>
+Reviewed by: <this session | subagent (<tier>), adjudicated by this session | <n> lens subagents (<tier>; <lens names>), adjudicated by this session>
 
 <two or three sentences: overall verdict, and the findings that matter most, including earlier critical or major findings that are still open>
 
@@ -95,4 +108,4 @@ Don't push. Don't bypass hooks; if a hook rejects the commit, leave REVIEW uncom
 
 ## 6. Report
 
-Briefly: REVIEW's path, the round number, who reviewed, new finding counts by severity, the titles of critical and major findings (new ones, and earlier ones still open or partly resolved), and the commit SHA (or why nothing was committed).
+Briefly: REVIEW's path, the round number, who reviewed (with the lenses, when several subagents were used), new finding counts by severity, the titles of critical and major findings (new ones, and earlier ones still open or partly resolved), and the commit SHA (or why nothing was committed).
