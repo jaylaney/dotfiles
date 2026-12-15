@@ -9,7 +9,7 @@ Personal macOS development environment configuration files with an interactive i
 - **Terminal**: Ghostty configuration
 - **Multiplexer**: tmux configuration
 - **Tool configs**: git, gh, opencode
-- **Claude Code**: settings, user-level `CLAUDE.md`, custom commands (`/commit`, `/push`, `/cleanup`, `/codex-review`, `/machine-audit`), worktree lifecycle hooks, and status line script
+- **Claude Code**: settings, user-level `CLAUDE.md`, custom commands (`/commit`, `/push`, `/cleanup`, `/codex-review`, `/machine-audit`, `/spec-review`), worktree lifecycle hooks, and status line script
 - **Codex CLI**: user-level `AGENTS.md` guidance
 - **Scripts**: `update-all`, installed to `~/.local/bin`
 - **Development tools**: Homebrew Ruby integration
@@ -130,7 +130,7 @@ The installation script:
 │   ├── tmux.conf
 │   ├── claude/        # Claude Code settings, commands, and hooks
 │   │   ├── CLAUDE.md  # User-level instructions (symlinked to ~/.claude/CLAUDE.md)
-│   │   ├── commands/  # /commit, /push, /cleanup, /codex-review, /machine-audit
+│   │   ├── commands/  # /commit, /push, /cleanup, /codex-review, /machine-audit, /spec-review
 │   │   ├── hooks/     # Worktree lifecycle hooks
 │   │   ├── settings.json  # Symlinked to ~/.claude/settings.json
 │   │   └── statusline-command.sh  # Status line: cwd, git branch, worktree name
