@@ -14,13 +14,15 @@ Core principle: coding runs in subagents; the primary agent orchestrates, review
 - Delegate independent work in parallel only when scopes do not overlap. Do not assign multiple writers to the same files.
 - The primary owns the concurrency budget. Subagents may spawn further agents only when their brief explicitly authorizes delegation and allocates capacity within the current runtime limit. Keep capacity available for required independent review.
 
-Delegate to the least powerful model that fits the required work product, not the importance of the component being changed.
+Choose the least powerful capability tier that fits the required work product.
 
 ## Model and reasoning tiers
 
 Keep this policy independent of model names and versions. Before the first dispatch in a session, resolve the capability tiers below from the models and supported reasoning efforts actually exposed by the current subagent tool. Use the tool's capability descriptions. Never rank models solely by version number or assume that a model available elsewhere can be dispatched here. Re-resolve if availability changes.
 
-Choose the least powerful exposed model that meets both the tier and the brief. If the required capability is unavailable or unclear, prefer a stronger available route within the originating agent ceiling and disclose the substitution or capability limitation. Pass the resolved model ID and supported reasoning effort explicitly, except when deliberately inheriting a parent route that meets the tier and brief. Concrete model IDs belong in tool calls and run reports, not this policy.
+Within the chosen tier and the originating agent ceiling, prefer models the tool describes as current over previous or legacy generations. Among equally current options, choose the least powerful model that meets the brief. If the required capability is unavailable or unclear, prefer a stronger available route within the originating agent ceiling and disclose the substitution or capability limitation. Pass the resolved model ID and supported reasoning effort explicitly, except when deliberately inheriting a parent route that meets the tier and brief. Concrete model IDs belong in tool calls and run reports, not this policy.
+
+Across all tiers, use reasoning above `xhigh` only when the user or a closer `AGENTS.md` explicitly requests that effort. This includes `max`, `ultra`, `persistent`, and any future higher efforts.
 
 ### Adversarial top tier
 
@@ -28,11 +30,9 @@ Use the strongest available general-purpose reasoning model permitted by the ori
 
 Reserve this tier for adversarial construction: reviewers of identity, ordering, concurrency, persistence, authorization, and security kernels; whole-branch finder lenses; and work whose required output is invented counterexamples or cross-component failure scenarios.
 
-`xhigh` is the normal ceiling. Do not use `max` or `ultra` unless the user or a closer `AGENTS.md` explicitly requests it.
-
 ### Strong implementation tier
 
-Use a strong coding model suited to difficult implementation with `high` reasoning. Escalate within the originating agent ceiling when the brief requires capability beyond this route. Report any capability limitation the ceiling prevents resolving.
+Default to the current general-purpose coding model with `high` reasoning for difficult implementation, subject to the originating agent ceiling. Escalate implementation to a stronger reasoning model only when the brief requires capabilities beyond that coding model and the ceiling permits it. Report any capability limitation the ceiling prevents resolving.
 
 Use this tier for kernel implementers, architectural changes, difficult debugging, and fix waves executing an adjudicated brief.
 
@@ -53,7 +53,7 @@ Use this tier only when the brief is fully specified and the work is primarily t
 - Subagents must use a model capability tier no higher than the agent that spawns them. This applies to reviewers and nested delegation, so the originating primary agent's tier is a ceiling for the entire delegation tree. This ceiling takes precedence over the default top-tier, escalation, and fallback routes. Reasoning effort remains independently selected for each role.
 - Establish the originating model's capability ceiling from explicit runtime information and reliable capability descriptions. If its identity or tier ordering cannot be established, prefer supported parent-model inheritance and disclose the unresolved ceiling rather than guessing a ranking. The reasoning-effort limits still apply. If safe inheritance is unavailable, continue in the primary agent and report the routing limitation.
 - Select the model and reasoning effort independently for each subagent. Except when deliberately inheriting both, set them explicitly using values supported by the current tool.
-- Default to clean context and a bounded brief. When the tool exposes `fork_turns`, use `"none"` or a deliberately bounded positive turn count for explicit model and effort selection. Use `"all"` only for deliberate inheritance of the parent model and effort, subject to the current tool schema.
+- Default to clean context and a bounded brief. When the tool exposes `fork_turns`, use `"none"` for clean context and for any explicit model or reasoning effort selection. Use `"all"` only when deliberately inheriting the full conversation, parent model, and reasoning effort. Omit both overrides in that case.
 - Do not pin one model globally for every subagent.
 - Route based on the output required from the subagent. A critical component does not automatically require the top tier for mechanical work, while adversarial counterexample construction does.
 - Never economize on both sides of a critical implementer/reviewer pair. Keep the independent reviewer on the strongest route permitted by the originating agent ceiling, and disclose when that ceiling prevents the usual top-tier review. Preserve reviewer independence and the required verification.
